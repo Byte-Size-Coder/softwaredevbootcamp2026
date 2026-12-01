@@ -15,6 +15,11 @@ const orderItemSchema = new mongoose.Schema(
 ); // disable _id for embedded order items
 
 const orderSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
   items: {
     type: [orderItemSchema],
     required: true,

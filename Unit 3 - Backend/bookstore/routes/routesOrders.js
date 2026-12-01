@@ -3,18 +3,28 @@ const mongoose = require("mongoose");
 
 const ProductModel = require("../models/Product");
 const OrderModel = require("../models/Order");
+const UserModel = require("../models/User");
 
 const router = express.Router();
 
 // Create a new order
 router.post("/", async (req, res) => {
-  const { items } = req.body;
+  const { userId, items } = req.body;
 
   if (!Array.isArray(items)) {
     return res.status(400).json({ error: "Items must be an array" });
   }
 
+  if (!mongoose.isObjectIdOrHexString(userId)) {
+    return res.status(400).json({ error: "A valid userId is required" });
+  }
+
   try {
+    const userExists = await UserModel.exists({ _id: userId });
+    if (!userExists) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
     // grab all the products ids from our item
     const productIds = items.map((x) => x.productId);
 
@@ -35,11 +45,11 @@ router.post("/", async (req, res) => {
       }
     }
 
-    const order = await OrderModel.create({ items: orderItems });
+    const order = await OrderModel.create({ user: userId, items: orderItems });
 
     res.status(201).json(order);
   } catch (error) {
-    if (error.name === "validationError") {
+    if (error.name === "ValidationError") {
       return res.status(400).json({ error: error.message });
     }
 
@@ -56,10 +66,9 @@ router.get("/:id", async (req, res) => {
   }
 
   try {
-    const order = await OrderModel.findById(incomingOrderId).populate(
-      "items.product",
-      "name category price",
-    );
+    const order = await OrderModel.findById(incomingOrderId)
+      .populate("user", "name email address")
+      .populate("items.product", "name category price");
 
     if (!order) {
       return res.status(404).json({ error: "Order not found" });

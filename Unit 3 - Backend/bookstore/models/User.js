@@ -1,17 +1,30 @@
-// STEP 1
-// Add a user model
+const mongoose = require("mongoose");
 
-// have a name, email, and address(think object with street, city, etc.)
+const addressSchema = new mongoose.Schema(
+  {
+    street: { type: String, required: true, trim: true },
+    city: { type: String, required: true, trim: true },
+    state: { type: String, trim: true },
+    postalCode: { type: String, trim: true },
+    country: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+);
 
-// put the necessary validation as you see fit
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true,
+    match: [
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      "Please provide a valid email address.",
+    ],
+  },
+  address: { type: addressSchema, required: true },
+});
 
-// STEP 2
-// add user data to orders
-// think how you would reference the user in the order model (embedded or reference)
-// remove any current orders (delete orders collection)
-
-// Step 3
-// add to userRoutes to create a user
-
-// Step 4
-// update get order to add user information to the return data
+module.exports = mongoose.model("User", userSchema);

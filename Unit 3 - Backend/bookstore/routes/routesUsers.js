@@ -1,6 +1,30 @@
 const express = require("express");
 
+const UserModel = require("../models/User");
+
 const router = express.Router();
+
+router.post("/", async (req, res) => {
+  const { name, email, address } = req.body;
+
+  try {
+    const user = await UserModel.create({ name, email, address });
+    res.status(201).json(user);
+  } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ error: error.message });
+    }
+
+    if (error.code === 11000) {
+      return res
+        .status(409)
+        .json({ error: "A user with that email already exists." });
+    }
+
+    console.error(error);
+    res.status(500).json({ error: "Could not create user." });
+  }
+});
 
 // route to get all users
 router.get("/", (req, res) => {
