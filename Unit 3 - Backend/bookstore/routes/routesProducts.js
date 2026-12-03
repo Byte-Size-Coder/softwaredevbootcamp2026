@@ -7,6 +7,18 @@ const ProductModel = require("../models/Product");
 // a router handles routes related to specifc data, for this instance, products
 const router = express.Router();
 
+function validateProductId(req, res, next) {
+  const incomingProductId = req.params.id;
+
+  if (!mongoose.isObjectIdOrHexString(incomingProductId)) {
+    const error = new Error("Invalid product ID");
+    error.code = "INVALID_PRODUCT_ID";
+    return next(error);
+  }
+
+  next();
+}
+
 router.get("/", async (req, res) => {
   // using query parameters to filter products if needed
   // console.log("Query parameters:", req.query);
@@ -123,14 +135,10 @@ router.get("/catalog", async (req, res) => {
 // http://localhost:3000/products/1
 // http://localhost:3000/products/2
 // http://localhost:3000/products/3
-router.get("/:id", async (req, res) => {
+router.get("/:id", validateProductId, async (req, res) => {
   //res.json({ x: req.params.id, type: typeof req.params.id });
 
   const incomingProductId = req.params.id;
-
-  if (!mongoose.isObjectIdOrHexString(incomingProductId)) {
-    return res.status(400).json({ error: "Invalid product ID" });
-  }
 
   const foundProduct = await ProductModel.findById(incomingProductId);
 
@@ -176,13 +184,9 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", validateProductId, async (req, res) => {
   // update a product by ID
   const incomingProductId = req.params.id;
-
-  if (!mongoose.isObjectIdOrHexString(incomingProductId)) {
-    return res.status(400).json({ error: "Invalid product ID" });
-  }
 
   // find the product by ID
 
@@ -214,12 +218,8 @@ router.put("/:id", async (req, res) => {
 
 // delete a product by ID
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", validateProductId, async (req, res) => {
   const incomingProductId = req.params.id;
-
-  if (!mongoose.isObjectIdOrHexString(incomingProductId)) {
-    return res.status(400).json({ error: "Invalid product ID" });
-  }
 
   const deletedProduct =
     await ProductModel.findByIdAndDelete(incomingProductId);

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in</title>
+    <style>
+      .signup-button {
+        display: inline-block;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid currentColor;
+        border-radius: 0.25rem;
+        color: #194581;
+        font: inherit;
+        text-decoration: none;
+      }
+
+      .signup-button:hover {
+        background: #eef4ff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sign in</h1>
+
+      <p id="signup-success" role="status" hidden>
+        Your account was created. Sign in to continue.
+      </p>
+      <p id="login-error" role="alert" hidden>Invalid username or password.</p>
+
+      <form action="/login" method="post">
+        <p>
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="20"
+            required
+          />
+        </p>
+        <p>
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            maxlength="128"
+            required
+          />
+        </p>
+        <button type="submit">Sign in</button>
+      </form>
+
+      <p><a class="signup-button" href="/signup">Create an account</a></p>
+    </main>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get("signup") === "success") {
+        document.getElementById("signup-success").hidden = false;
+      }
+
+      if (params.get("error") === "1") {
+        document.getElementById("login-error").hidden = false;
+      }
+    </script>
+  </body>
+</html>
