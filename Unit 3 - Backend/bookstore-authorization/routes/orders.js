@@ -1,18 +1,41 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const { requireAuthentication } = require("../middleware");
+const OrderModel = require("../models/Order");
 
 const router = express.Router();
 
 router.use(requireAuthentication);
 
-router.get("/", (req, res) => {
-  // Lesson: query orders using the signed-in user's ID as the owner.
-  res.status(501).json({ error: "My orders is a lesson exercise." });
+router.get("/", async (req, res) => {
+  const orders = await OrderModel.find({ user: req.user.id });
+
+  return res.json(orders);
 });
 
-router.get("/:id", (req, res) => {
-  // Lesson: validate the ID, load the order, and check its owner before returning it.
-  res.status(501).json({ error: "Order details is a lesson exercise." });
+router.get("/:id", async (req, res) => {
+  const incomingId = req.params.id;
+
+  if (!mongoose.isObjectIdOrHexString(incomingId)) {
+    return res.status(400).json({ error: "Invalid order ID." });
+  }
+
+  const order = await OrderModel.findById(incomingId);
+
+  if (!order) {
+    return res.status(404).json({ error: "Order not found." });
+  }
+
+  if (
+    order.user.toString() !== req.user.id.toString() &&
+    req.user.role !== "admin"
+  ) {
+    return res
+      .status(403)
+      .json({ error: "Forbidden. You not allowed to view this order." });
+  }
+
+  return res.json(order);
 });
 
 module.exports = router;

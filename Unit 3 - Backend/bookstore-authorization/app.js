@@ -64,7 +64,7 @@ app.use("/assets", express.static(path.join(__dirname, "public")));
 app.use(
   session({
     name: cookieName,
-    secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
+    secret: randomBytes(32).toString("hex"),
     resave: false,
     saveUninitialized: false,
     cookie: { httpOnly: true, sameSite: "lax" },
@@ -159,8 +159,7 @@ app.use((error, req, res, next) => {
 });
 
 const mongoUri =
-  process.env.MONGODB_URI ||
-  "mongodb://127.0.0.1:27017/campus_bookstore_complete";
+  process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/campus_bookstore_authz";
 mongoose
   .connect(mongoUri, { serverSelectionTimeoutMS: 5000 })
   .then(() => {
