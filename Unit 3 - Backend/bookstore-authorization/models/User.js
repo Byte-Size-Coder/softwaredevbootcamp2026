@@ -12,8 +12,22 @@ const userSchema = new mongoose.Schema({
     unique: true,
   },
   role: { type: String, enum: ["customer", "admin"], default: "customer" },
-  salt: { type: String, required: true },
-  passwordHash: { type: String, required: true },
+
+  googleId: { type: String, unique: true, sparse: true },
+  githubId: { type: String, unique: true, sparse: true },
+
+  salt: {
+    type: String,
+    required() {
+      return !this.googleId && !this.githubId;
+    },
+  },
+  passwordHash: {
+    type: String,
+    required() {
+      return !this.googleId && !this.githubId;
+    },
+  },
 });
 
 const User = mongoose.model("User", userSchema);
@@ -58,10 +72,46 @@ async function findUserById(id) {
   }
 }
 
+async function findOrCreateProviderUser(provider, providerId, prefix) {
+  if (typeof provider !== "string" || typeof providerId !== "string") {
+    throw new Error("Invalid provider or providerId");
+  }
+
+  const filter = { [`${provider}Id`]: providerId };
+
+  console.log("filter: " + filter[`${provider}Id`]);
+
+  const username = `${prefix}_${crypto.randomBytes(8).toString("hex")}`;
+
+  console.log(username);
+
+  try {
+    // upsert means find the matching account or inser (creat new) if it doesnt exist
+    // $setOnInsert sets the fields only if a new document is inserted (not when updating an existing one)
+    return User.findOneAndUpdate(
+      filter,
+      { $setOnInsert: { username, role: "customer" } },
+      { upsert: true, returnDocument: "after" },
+    ).exec();
+  } catch (error) {
+    throw error;
+  }
+}
+
+function findOrCreateGoogleUser(googleId) {
+  return findOrCreateProviderUser("google", googleId, "g");
+}
+
+function findOrCreateGithubUser(githubId) {
+  return findOrCreateProviderUser("github", githubId, "git");
+}
+
 module.exports = {
   User,
   createUser,
   findUserByUsername,
   verifyPassword,
   findUserById,
+  findOrCreateGoogleUser,
+  findOrCreateGithubUser,
 };

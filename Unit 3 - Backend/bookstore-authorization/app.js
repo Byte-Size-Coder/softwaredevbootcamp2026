@@ -11,6 +11,7 @@ const path = require("node:path");
 
 // local modules (custom code for this application)
 const {
+  User,
   createUser,
   findUserByUsername,
   verifyPassword,
@@ -19,6 +20,7 @@ const {
 const { requireAuthentication } = require("./middleware");
 const products = require("./routes/products");
 const orders = require("./routes/orders");
+const oauth = require("./routes/oauth");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -146,6 +148,7 @@ app.get("/api/me", requireAuthentication, (req, res) => {
   res.json({ username, role });
 });
 
+app.use("/auth", oauth);
 app.use("/api/products", products);
 app.use("/api/orders", orders);
 
@@ -162,7 +165,9 @@ const mongoUri =
   process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/campus_bookstore_authz";
 mongoose
   .connect(mongoUri, { serverSelectionTimeoutMS: 5000 })
-  .then(() => {
+  .then(async () => {
+    await User.init();
+
     app.listen(port, () =>
       console.log(`Bookstore at http://localhost:${port}`),
     );

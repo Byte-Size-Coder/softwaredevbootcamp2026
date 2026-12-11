@@ -54,6 +54,9 @@
         <button type="submit">Sign in</button>
       </form>
 
+      <p><a href="/auth/google">Sign in With Google</a></p>
+      <p><a href="/auth/github">Sign in With Github</a></p>
+      <p id="oauth-error" hidden></p>
       <p><a class="signup-button" href="/signup">Create an account</a></p>
     </main>
 
@@ -66,6 +69,17 @@
 
       if (params.get("error") === "1") {
         document.getElementById("login-error").hidden = false;
+      }
+
+      const oauthError = document.getElementById("oauth-error");
+      const error = params.get("error");
+
+      if (error === "oauth_unavaiable" || error === "oauth") {
+        oauthError.textContent =
+          error === "oauth_unavaiable"
+            ? "This current provider is unavailable."
+            : "OAuth authentication failed.";
+        oauthError.hidden = false;
       }
     </script>
   </body>
