@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create an account</title>
+  </head>
+  <body>
+    <main>
+      <h1>Create an account</h1>
+
+      <p id="signup-error" role="alert" hidden></p>
+
+      <form action="/signup" method="post">
+        <p>
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            autocapitalize="none"
+            spellcheck="false"
+            pattern="[a-z0-9_]{3,20}"
+            minlength="3"
+            maxlength="20"
+            aria-describedby="username-help"
+            required
+          />
+        </p>
+        <p id="username-help">
+          Use 3–20 lowercase letters, numbers, or underscores.
+        </p>
+
+        <p>
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            minlength="8"
+            maxlength="128"
+            aria-describedby="password-help"
+            required
+          />
+        </p>
+        <p id="password-help">Use 8–128 characters.</p>
+
+        <button type="submit">Create account</button>
+      </form>
+
+      <p><a href="/login">Back to sign in</a></p>
+    </main>
+
+    <script>
+      const error = new URLSearchParams(window.location.search).get("error");
+      const message = document.getElementById("signup-error");
+
+      if (error === "taken") {
+        message.textContent =
+          "That username is already taken. Try a different one.";
+        message.hidden = false;
+      } else if (error === "invalid") {
+        message.textContent =
+          "Check the username and password requirements below.";
+        message.hidden = false;
+      }
+    </script>
+  </body>
+</html>

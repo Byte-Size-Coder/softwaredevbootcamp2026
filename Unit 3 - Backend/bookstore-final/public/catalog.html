@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Bookstore</title>
+  <script src="/assets/catalog.js" defer></script>
+</head>
+<body>
+  <header>
+    <p id="account"></p>
+    <form action="/logout" method="post"><button>Sign out</button></form>
+  </header>
+  <main>
+    <h1>Campus Bookstore</h1>
+    <form id="filters">
+      <label>Category <input name="category" placeholder="All categories"></label>
+      <label>Minimum price <input name="minPrice" type="number" min="0" step="0.01"></label>
+      <label>Maximum price <input name="maxPrice" type="number" min="0" step="0.01"></label>
+      <button>Apply filters</button>
+    </form>
+    <p id="status" role="status"></p>
+    <ul id="products"></ul>
+    <button id="previous" type="button" disabled>Previous page</button>
+    <button id="next" type="button" disabled>Next page</button>
+    <section>
+      <h2>My orders</h2>
+      <ul id="orders"></ul>
+      <p id="order-status" role="status"></p>
+    </section>
+    <section id="admin" hidden>
+      <h2>Add a product</h2>
+      <form id="new-product">
+        <label>Name <input name="name" required></label>
+        <label>Category <input name="category" required></label>
+        <label>Price <input name="price" type="number" min="0" step="0.01" required></label>
+        <button>Create product</button>
+      </form>
+      <p id="product-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
