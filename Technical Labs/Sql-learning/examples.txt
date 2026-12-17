@@ -42,3 +42,24 @@ FROM books
 JOIN authors ON books.author_id = authors.id
 WHERE authors.id = 1
 ORDER BY books.pages;
+
+
+1) Show the title and page count of every book under 200 pages, shortest first.
+SELECT title, pages
+FROM books
+WHERE pages < 200
+ORDER BY pages;
+
+2) Look up Sam Patel’s author ID. Insert a book with ID 5, title Quiet Rivers, 160 pages, and Sam as the author.
+
+INSERT INTO books(id, title, pages, author_id) VALUES
+(5, 'Quiet Rivers', 160, 3);
+
+3) Show the title, author name, and page count for every book under 200 pages, shortest first.
+
+
+SELECT books.title AS 'Book Title', authors.name AS 'Author', books.pages AS 'Page Count'
+FROM books
+JOIN authors ON books.author_id = authors.id
+WHERE books.pages < 200
+ORDER BY books.pages;
